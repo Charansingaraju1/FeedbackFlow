@@ -10,7 +10,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -34,17 +33,22 @@ class FeedbackServiceTest {
     void setUp() {
         sampleFeedback = new Feedback("Alice Smith", "Computer Science 101", 5, "Excellent instructor!");
         sampleFeedback.setId(1L);
+        sampleFeedback.setDepartment("Computer Science & Engineering");
+        sampleFeedback.setFacultyName("Dr. Rao");
     }
 
     @Test
     void testSubmitFeedback() {
         FeedbackRequest request = new FeedbackRequest("Alice Smith", "Computer Science 101", 5, "Excellent instructor!");
+        request.setDepartment("Computer Science & Engineering");
+        request.setFacultyName("Dr. Rao");
         when(feedbackRepository.save(any(Feedback.class))).thenReturn(sampleFeedback);
 
         Feedback result = feedbackService.submitFeedback(request);
         assertNotNull(result);
         assertEquals("Alice Smith", result.getStudentName());
         assertEquals(5, result.getRating());
+        assertEquals("Computer Science & Engineering", result.getDepartment());
         verify(feedbackRepository, times(1)).save(any(Feedback.class));
     }
 
@@ -90,11 +94,12 @@ class FeedbackServiceTest {
 
     @Test
     void testGetStatistics() {
-        when(feedbackRepository.count()).thenReturn(10L);
-        when(feedbackRepository.calculateAverageRating()).thenReturn(4.5);
+        when(feedbackRepository.findAll()).thenReturn(Collections.singletonList(sampleFeedback));
+        when(feedbackRepository.calculateAverageRating()).thenReturn(5.0);
 
         Map<String, Object> stats = feedbackService.getStatistics();
-        assertEquals(10L, stats.get("totalFeedback"));
-        assertEquals(4.5, stats.get("averageRating"));
+        assertEquals(1L, stats.get("totalFeedback"));
+        assertEquals(5.0, stats.get("averageRating"));
+        assertNotNull(stats.get("ratingDistribution"));
     }
 }

@@ -1,319 +1,325 @@
-# FeedbackFlow — Student Feedback Management System
+# FeedbackFlow — Anurag University Edition
+### Student Course & Faculty Feedback Management System
+**Institution:** Anurag University, Hyderabad, Telangana, India  
+**Repository:** [https://github.com/Charansingaraju1/FeedbackFlow](https://github.com/Charansingaraju1/FeedbackFlow)  
+**Branch:** `main`
 
-A complete, full-stack Student Feedback Management System built with a **React + Vite** frontend, a **Java 21 Spring Boot 3** REST API backend, and a **MySQL 8** relational database.
-
-FeedbackFlow empowers students to submit course reviews with whole-number star ratings (1 to 5), while educators and trainers can view all feedback, filter submissions by rating, and monitor overall student satisfaction through real-time aggregated metrics.
-
----
-
-## Table of Contents
-1. [Project Overview](#project-overview)
-2. [Technology Stack](#technology-stack)
-3. [Folder Structure](#folder-structure)
-4. [Prerequisites](#prerequisites)
-5. [MySQL Setup](#mysql-setup)
-6. [Environment Variables](#environment-variables)
-7. [Starting the Application (One-Click Launchers)](#starting-the-application-one-click-launchers)
-8. [Manual Startup (PowerShell)](#manual-startup-powershell)
-9. [REST API Documentation](#rest-api-documentation)
-10. [Validation & Business Logic](#validation--business-logic)
-11. [Automated Testing](#automated-testing)
-12. [Production Deployment Guide](#production-deployment-guide)
+> *"FeedbackFlow helps students share their course and learning experiences so feedback can support continuous academic improvement."*
 
 ---
 
-## Project Overview
+## 1. Project Overview & Objectives
 
-- **Real-Time Aggregation:** Overall average rating (out of 5.0) and total submissions count are computed directly at the database/service layer.
-- **Strict Input Validation:** Rating must be a whole integer from 1 to 5. Blank fields, decimal ratings (e.g. `3.5`), out-of-range ratings (e.g. `0`, `6`), and negative numbers are strictly rejected with clean JSON error messages.
-- **Independent Filtering:** Filtering reviews by 1 to 5 stars or "All Ratings" sends targeted database queries without altering the global satisfaction statistics.
-- **Permanent Persistence:** Every submission is saved to MySQL table `feedbacks`. Data survives application restarts.
-- **Vibe-Coded Modern SaaS Interface:** Built with clean light styling, Indigo/Violet accents, Inter typography, interactive star pickers, responsive cards, and zero complex external dependencies.
+FeedbackFlow is a modern, student-centric academic evaluation platform engineered specifically for Anurag University. It allows engineering, management, and pharmacy students to provide structured feedback regarding:
+1. **Academic & Student Context** (Department, Year, Semester, Section, Course, Faculty)
+2. **Faculty Teaching Quality** (Explanation clarity, subject depth, engagement, doubt clearing, punctuality, real-world examples)
+3. **Course & Curriculum Delivery** (Syllabus pacing, objective clarity, assessment relevance, workload, study materials, practical application)
+4. **Laboratory & Learning Resources** (Lab adequacy, equipment/software availability, practical organization, classroom comfort, library resources)
+5. **Overall Learning Experience & Constructive Suggestions** (Overall satisfaction, confidence gained, course recommendation, strengths, areas for improvement)
 
----
-
-## Technology Stack
-
-### Frontend
-- **Framework:** React 18.3+
-- **Build Tool:** Vite 5.4+
-- **Language:** JavaScript (ES6+)
-- **Styling:** Modern Vanilla CSS (custom design system, responsive grid/flexbox)
-- **Data Fetching:** Native Fetch API
-
-### Backend
-- **Platform:** Java 21 LTS
-- **Framework:** Spring Boot 3.3.4
-- **Modules:** Spring Web, Spring Data JPA, Jakarta Bean Validation
-- **JSON Processing:** Jackson (configured with `accept-float-as-int=false`)
-- **Build Tool:** Apache Maven 3.9+
-
-### Database
-- **Engine:** MySQL 8.4+
-- **Driver:** `com.mysql:mysql-connector-j`
+All submissions are validated across both client and server boundaries, persisted in a relational MySQL database (`student_feedback_db`), and aggregated in real time to produce actionable academic insights.
 
 ---
 
-## Folder Structure
+## 2. Technology Stack
+
+- **Frontend:**
+  - React 18 (Hooks, state management, memoized client-side filtering)
+  - Vite 5 (Fast ESM development server and optimized rollup production build)
+  - Vanilla CSS3 (Custom design system: warm cream & peaceful pastel palette, responsive grid, micro-animations, accessible contrast)
+  - Icons: Native Unicode glyphs and semantic badges
+- **Backend:**
+  - Java 21 (LTS)
+  - Spring Boot 3.3.4 (REST API, dependency injection, validation)
+  - Spring Data JPA & Hibernate 6.5 (Relational object-relational mapping, automatic schema migration)
+  - Jakarta Validation (Bean validation annotations: `@NotBlank`, `@Min`, `@Max`, `@NotNull`)
+  - Maven 3.9 (Build management and automated testing)
+- **Database:**
+  - MySQL 8.4 Community Server (Database: `student_feedback_db`, port 3306)
+  - UTF8mb4 character set for multi-lingual and symbol support
+- **Automation & Testing:**
+  - Robust Windows Batch Launchers (`start_all.bat`, `start_backend.bat`, `start_frontend.bat`)
+  - JUnit 5 & Mockito (16 automated unit/integration tests)
+  - Chrome DevTools Protocol (CDP) automated browser audit suite
+
+---
+
+## 3. Project Folder Structure
 
 ```
 D:\projects\FeedbackFlow\
-├── README.md
-├── .gitignore
-├── start_all.bat
-├── start_backend.bat
-├── start_frontend.bat
-├── backend/
-│   ├── pom.xml
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/example/feedback/
-│   │   │   │   ├── FeedbackApplication.java
-│   │   │   │   ├── controller/
-│   │   │   │   │   └── FeedbackController.java
-│   │   │   │   ├── dto/
-│   │   │   │   │   └── FeedbackRequest.java
-│   │   │   │   ├── entity/
-│   │   │   │   │   └── Feedback.java
-│   │   │   │   ├── exception/
-│   │   │   │   │   └── GlobalExceptionHandler.java
-│   │   │   │   ├── repository/
-│   │   │   │   │   └── FeedbackRepository.java
-│   │   │   │   └── service/
-│   │   │   │       └── FeedbackService.java
-│   │   │   └── resources/
-│   │   │       └── application.properties
-│   │   └── test/
-│   │       ├── java/com/example/feedback/
-│   │       │   ├── FeedbackApplicationTests.java
-│   │       │   ├── controller/FeedbackControllerTest.java
-│   │       │   └── service/FeedbackServiceTest.java
-│   │       └── resources/
-│   │           └── application-test.properties
-└── frontend/
-    ├── package.json
-    ├── vite.config.js
-    ├── index.html
-    ├── .env.example
-    └── src/
-        ├── main.jsx
-        ├── App.jsx
-        └── index.css
+├── .gitignore                    # Excludes build outputs, target, dist, node_modules, logs
+├── README.md                     # Comprehensive project documentation & viva guide
+├── start_all.bat                 # One-click dual launcher with MySQL pre-flight checks
+├── start_backend.bat             # Independent backend launcher (Spring Boot)
+├── start_frontend.bat            # Independent frontend launcher (Vite dev server)
+│
+├── backend\
+│   ├── pom.xml                   # Maven dependencies (Spring Web, Data JPA, MySQL, Validation, H2 test)
+│   └── src\
+│       ├── main\java\com\example\feedback\
+│       │   ├── FeedbackApplication.java      # Application entry point & CORS configuration
+│       │   ├── controller\
+│       │   │   └── FeedbackController.java   # REST API endpoints (GET, POST, GET /stats)
+│       │   ├── dto\
+│       │   │   └── FeedbackRequest.java      # Jakarta-validated incoming request DTO
+│       │   ├── entity\
+│       │   │   └── Feedback.java             # JPA Entity mapping all questionnaire columns
+│       │   ├── exception\
+│       │   │   └── GlobalExceptionHandler.java # Standardized RFC-7807 error responses
+│       │   ├── repository\
+│       │   │   └── FeedbackRepository.java   # Spring Data JPA with JPQL multi-filter search
+│       │   └── service\
+│       │       └── FeedbackService.java      # Business logic, aggregations, stats calculation
+│       └── test\
+│           └── java\com\example\feedback\
+│               ├── FeedbackApplicationTests.java
+│               ├── controller\FeedbackControllerTest.java  # MockMvc integration tests (8 tests)
+│               └── service\FeedbackServiceTest.java        # Service unit tests (7 tests)
+│
+└── frontend\
+    ├── index.html                # HTML5 root with Anurag University metadata
+    ├── package.json              # React 18, Vite dependencies & scripts
+    ├── vite.config.js            # Vite build configuration
+    └── src\
+        ├── main.jsx              # React DOM initialization
+        ├── App.jsx               # Comprehensive questionnaire, explorer, and insights UI
+        └── index.css             # Warm cream and peaceful pastel design system
 ```
 
 ---
 
-## Prerequisites
+## 4. Visual Design System — Cream & Peaceful Pastels
 
-Ensure the following tools are installed and present in your system `PATH`:
-- **Java Development Kit (JDK):** Version 21 (`java -version`)
-- **Apache Maven:** Version 3.9+ (`mvn -version`)
-- **Node.js & npm:** Node 18+ and npm 9+ (`node -v`, `npm -v`)
-- **MySQL Server:** Version 8.0+ or 8.4+ (`mysql --version`)
-
----
-
-## MySQL Setup
-
-1. Start your local MySQL server on port `3306`.
-2. Connect to MySQL as `root` (or your configured user) and create the database if not present:
-
-```sql
-CREATE DATABASE IF NOT EXISTS student_feedback_db;
-```
-
-3. Spring Boot JPA automatically creates and updates the `feedbacks` table schema upon startup via `spring.jpa.hibernate.ddl-auto=update`.
-
-Table schema reference:
-```sql
-CREATE TABLE IF NOT EXISTS feedbacks (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    student_name VARCHAR(255) NOT NULL,
-    course_name VARCHAR(255) NOT NULL,
-    rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
-    comment TEXT NOT NULL,
-    created_at DATETIME NOT NULL
-);
-```
+FeedbackFlow features an artistic visual identity inspired by high-end design awards (Godly, FWA, CSS Design Awards):
+- **Canvas / Background:** Warm cream & soft vanilla (`#fbf8f2`, `#f6efe1`)
+- **Primary Accent:** Muted lavender (`#7c6fb0`, `#f0ecf9`)
+- **Secondary Accent:** Pastel sky blue (`#4b8bb8`, `#e8f3fa`)
+- **Curriculum & Success Accent:** Mint green (`#3d8a68`, `#e6f5ee`)
+- **Energy & Warmth Accent:** Soft peach (`#c4794e`, `#fdf0e8`)
+- **Facilities & Highlight Accent:** Dusty pink (`#b26a84`, `#faecf1`)
+- **Typography:** Deep readable dark brown (`#2d2621`, `#5e534b`) ensuring AA accessibility compliance
+- **Cards & Surfaces:** Layered cream cards with subtle warm borders (`#ebdcd0`) and soft ambient shadows (`0 6px 20px rgba(120, 95, 75, 0.06)`)
 
 ---
 
-## Environment Variables
+## 5. Anurag University Feedback Questionnaire Structure
 
-### Backend (`application.properties`)
-The backend is pre-configured with sensible local defaults, which can be overridden via environment variables:
+### Section A — Student and Academic Information
+- **Student Name:** Required (student identifier without requiring sensitive personal data).
+- **Department / Programme:** Dropdown covering Anurag University disciplines (CSE, AI & ML, DS, IT, ECE, EEE, ME, CE, Pharmacy, MBA, or Other).
+- **Academic Year:** 1st Year, 2nd Year, 3rd Year, 4th Year, Post Graduate.
+- **Semester:** Semester I, Semester II.
+- **Section:** Section A, Section B, Section C, Section D, Not Applicable.
+- **Course / Subject Name:** Required course title.
+- **Faculty / Instructor Name:** Optional teacher designation.
 
-| Variable | Default Value | Description |
-|---|---|---|
-| `SPRING_DATASOURCE_URL` | `jdbc:mysql://localhost:3306/student_feedback_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true` | JDBC connection URL |
-| `SPRING_DATASOURCE_USERNAME` | `root` | Database user |
-| `SPRING_DATASOURCE_PASSWORD` | *(empty)* | Database password |
-| `SERVER_PORT` | `8080` | HTTP port |
+### Section B — Faculty Teaching Quality (1 to 5 Stars)
+1. Concept explanation clarity
+2. Subject mastery and depth
+3. Student engagement during lectures
+4. Doubt clarification responsiveness
+5. Regularity and punctuality
+6. Use of real-world examples and practical illustrations
 
-### Frontend (`.env` or environment)
-| Variable | Default Value | Description |
-|---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:8080/api/feedback` | Spring Boot REST endpoint URL |
+### Section C — Course & Curriculum Delivery (1 to 5 Stars)
+1. Syllabus coverage pace
+2. Clarity of learning objectives
+3. Relevance of assignments and assessments
+4. Reasonableness of academic workload
+5. Quality of study materials and references
+6. Practical knowledge gain and problem-solving capability
 
----
+### Section D — Laboratory & Learning Resources (Optional Section)
+*Toggle-enabled for laboratory-oriented courses or campus facility reviews:*
+1. Adequacy of lab facilities
+2. Availability of required hardware / software licenses
+3. Organization of practical lab sessions
+4. Classroom physical learning comfort
+5. Library and digital learning resources availability
 
-## Starting the Application (One-Click Launchers)
-
-The project includes pre-configured, robust Windows batch launchers in the root directory `D:\projects\FeedbackFlow`.
-
-### 1. Start Entire Application: `start_all.bat`
-Double-click `start_all.bat` to launch the whole stack at once.
-- Opens **two separate Command Prompt windows**:
-  1. **FeedbackFlow - Backend (Spring Boot):** Runs `mvn spring-boot:run` on port `8080`.
-  2. **FeedbackFlow - Frontend (React + Vite):** Runs `npm run dev` on port `5173`.
-- Both windows remain open so startup messages, server logs, and potential errors are fully visible.
-- The two services start independently; failure in one service will never hide or terminate the other.
-
-### 2. Start Services Individually
-- **Backend only:** Double-click `start_backend.bat`.
-  - Verifies `backend` folder and `pom.xml`.
-  - Verifies `java` (JDK 21) and `mvn` availability in PATH.
-  - Starts Spring Boot on port `8080`.
-  - Displays any error and pauses before closing.
-- **Frontend only:** Double-click `start_frontend.bat`.
-  - Verifies `frontend` folder and `package.json`.
-  - Verifies `node` and `npm` availability in PATH.
-  - Verifies `node_modules` exists (if missing, guides you to run `npm install`).
-  - Starts Vite dev server on port `5173`.
-  - Displays any error and pauses before closing.
-
----
-
-## Manual Startup (PowerShell)
-
-If you prefer to run services manually via PowerShell:
-
-### 1. Start MySQL Server (if not running as a Windows Service)
-```powershell
-& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe" --datadir="C:\Users\chara\mysql-data" --console
-```
-
-### 2. Start Backend (Terminal 1)
-```powershell
-cd D:\projects\FeedbackFlow\backend
-mvn spring-boot:run
-```
-Backend runs at `http://localhost:8080`.
-
-### 3. Start Frontend (Terminal 2)
-```powershell
-cd D:\projects\FeedbackFlow\frontend
-npm run dev
-```
-Frontend runs at `http://localhost:5173`. Open this URL in any browser.
+### Section E — Overall Experience & Constructive Feedback
+1. **Overall Course Rating:** (1 to 5 Stars, Required)
+2. **Faculty Teaching Satisfaction:** (1 to 5 Stars, Optional)
+3. **Confidence Gained in Subject:** (1 to 5 Stars, Optional)
+4. **Course Recommendation to Peers:** (1 to 5 Stars, Optional)
+5. **Overall Comments & Course Summary:** (Required textarea)
+6. **What did you like most about this course?** (Optional textarea)
+7. **What areas should be improved?** (Optional textarea)
+8. **Suggestions for Anurag University learning environment?** (Optional textarea)
 
 ---
 
-## REST API Documentation
+## 6. Database Schema & Persistence
 
-Base URL: `http://localhost:8080/api/feedback`
+The application connects to MySQL 8.4 (`student_feedback_db`) via port 3306. Hibernate automatically manages schema migrations using `spring.jpa.hibernate.ddl-auto=update`, safely adding questionnaire columns without modifying or destroying existing feedback records.
 
-### 1. Submit Feedback
-- **Method:** `POST /api/feedback`
-- **Headers:** `Content-Type: application/json`
-- **Request Body:**
+### Table: `feedbacks`
+| Column Name | Type | Modifiers | Description |
+|---|---|---|---|
+| `id` | `BIGINT` | PRIMARY KEY, AUTO_INCREMENT | Unique identifier |
+| `student_name` | `VARCHAR(255)` | NOT NULL | Name of the student |
+| `course_name` | `VARCHAR(255)` | NOT NULL | Course / subject title |
+| `rating` | `INT` | NOT NULL | Overall course rating (1–5) |
+| `comment` | `TEXT` | NOT NULL | Primary feedback commentary |
+| `created_at` | `DATETIME(6)` | NOT NULL | Automatic UTC timestamp |
+| `department` | `VARCHAR(255)` | NULLABLE | Academic department |
+| `academic_year` | `VARCHAR(255)` | NULLABLE | Academic year |
+| `semester` | `VARCHAR(255)` | NULLABLE | Semester I / II |
+| `section` | `VARCHAR(255)` | NULLABLE | Classroom section |
+| `faculty_name` | `VARCHAR(255)` | NULLABLE | Faculty member name |
+| `teaching_clarity` | `INT` | NULLABLE (1–5) | Section B criterion 1 |
+| `subject_knowledge` | `INT` | NULLABLE (1–5) | Section B criterion 2 |
+| `student_engagement` | `INT` | NULLABLE (1–5) | Section B criterion 3 |
+| `doubt_clarification` | `INT` | NULLABLE (1–5) | Section B criterion 4 |
+| `class_punctuality` | `INT` | NULLABLE (1–5) | Section B criterion 5 |
+| `real_world_examples` | `INT` | NULLABLE (1–5) | Section B criterion 6 |
+| `syllabus_pace` | `INT` | NULLABLE (1–5) | Section C criterion 1 |
+| `course_objectives` | `INT` | NULLABLE (1–5) | Section C criterion 2 |
+| `assessment_relevance` | `INT` | NULLABLE (1–5) | Section C criterion 3 |
+| `workload_reasonable` | `INT` | NULLABLE (1–5) | Section C criterion 4 |
+| `study_materials` | `INT` | NULLABLE (1–5) | Section C criterion 5 |
+| `practical_application` | `INT` | NULLABLE (1–5) | Section C criterion 6 |
+| `has_lab_evaluation` | `BIT(1)` | NULLABLE | Lab toggle boolean |
+| `lab_adequacy` | `INT` | NULLABLE (1–5) | Section D criterion 1 |
+| `equipment_availability` | `INT` | NULLABLE (1–5) | Section D criterion 2 |
+| `practical_organization` | `INT` | NULLABLE (1–5) | Section D criterion 3 |
+| `classroom_comfort` | `INT` | NULLABLE (1–5) | Section D criterion 4 |
+| `library_resources` | `INT` | NULLABLE (1–5) | Section D criterion 5 |
+| `faculty_satisfaction` | `INT` | NULLABLE (1–5) | Section E criterion 2 |
+| `confidence_gained` | `INT` | NULLABLE (1–5) | Section E criterion 3 |
+| `recommend_course` | `INT` | NULLABLE (1–5) | Section E criterion 4 |
+| `liked_most` | `TEXT` | NULLABLE | Qualitative strength feedback |
+| `improvement_areas` | `TEXT` | NULLABLE | Qualitative constructive feedback |
+| `suggestions` | `TEXT` | NULLABLE | University-wide suggestion |
+
+---
+
+## 7. REST API Endpoints
+
+### Base URL: `http://localhost:8080/api/feedback`
+
+#### 1. Retrieve Feedback Submissions
+- **Endpoint:** `GET /api/feedback`
+- **Query Parameters (Optional):**
+  - `rating` (Integer: 1–5): Filter by star rating.
+  - `department` (String): Filter by department.
+  - `academicYear` (String): Filter by academic year.
+  - `search` (String): Search string matching student name, course name, faculty name, department, or comment.
+- **Response:** `200 OK` with JSON array of feedback objects.
+
+#### 2. Submit New Feedback
+- **Endpoint:** `POST /api/feedback`
+- **Request Headers:** `Content-Type: application/json`
+- **Validation:** Jakarta validation enforces non-empty strings and integer ranges 1–5.
+- **Response:** `201 Created` with the saved feedback object and generated database ID.
+
+#### 3. Academic Statistics & Analytics
+- **Endpoint:** `GET /api/feedback/stats`
+- **Response:** `200 OK` with aggregated analytics payload:
   ```json
   {
-    "studentName": "Alex Rivera",
-    "courseName": "Full-Stack Development",
-    "rating": 5,
-    "comment": "Outstanding explanations and great hands-on practical exercises."
-  }
-  ```
-- **Response:** `201 Created`
-  ```json
-  {
-    "id": 1,
-    "studentName": "Alex Rivera",
-    "courseName": "Full-Stack Development",
-    "rating": 5,
-    "comment": "Outstanding explanations and great hands-on practical exercises.",
-    "createdAt": "2026-10-27T14:15:30.123"
-  }
-  ```
-
-### 2. Retrieve All Feedback
-- **Method:** `GET /api/feedback`
-- **Description:** Returns all submissions ordered newest first.
-- **Response:** `200 OK` (Array of feedback objects)
-
-### 3. Filter Feedback by Rating
-- **Method:** `GET /api/feedback?rating=5`
-- **Parameters:** `rating` (Integer: 1 to 5)
-- **Response:** `200 OK` (Array of matching feedback objects)
-
-### 4. Overall Statistics
-- **Method:** `GET /api/feedback/stats`
-- **Response:** `200 OK`
-  ```json
-  {
-    "totalFeedback": 3,
-    "averageRating": 4.0
-  }
-  ```
-
-### 5. Average Rating
-- **Method:** `GET /api/feedback/average-rating`
-- **Response:** `200 OK`
-  ```json
-  {
-    "averageRating": 4.0
+    "totalFeedback": 8,
+    "averageRating": 4.4,
+    "facultyTeachingAverage": 4.8,
+    "courseCurriculumAverage": 4.7,
+    "labFacilitiesAverage": 4.8,
+    "ratingDistribution": { "1": 0, "2": 0, "3": 1, "4": 3, "5": 4 },
+    "courseAverages": [
+      { "courseName": "Data Structures & Algorithms", "averageRating": 5.0, "count": 1 },
+      { "courseName": "Deep Learning & Neural Networks", "averageRating": 5.0, "count": 1 }
+    ],
+    "facultyAverages": [
+      { "facultyName": "Dr. A. Srinivas", "averageRating": 5.0, "count": 1 },
+      { "facultyName": "Dr. V. Raman", "averageRating": 5.0, "count": 1 }
+    ],
+    "topStrengths": [
+      { "criteria": "Concept Clarity", "score": 5.0 },
+      { "criteria": "Subject Mastery", "score": 5.0 },
+      { "criteria": "Practical Learning", "score": 5.0 }
+    ],
+    "areasForImprovement": [
+      { "criteria": "Classroom Comfort", "score": 4.0 },
+      { "criteria": "Workload Balance", "score": 4.0 }
+    ]
   }
   ```
 
 ---
 
-## Validation & Business Logic
+## 8. Startup & Execution Instructions
 
-- **Rating Range:** Whole integers only: `1, 2, 3, 4, 5`.
-- **Decimal Rejection:** Decimals such as `3.5` trigger `HttpMessageNotReadableException` via Jackson configuration (`spring.jackson.deserialization.accept-float-as-int=false`) and return HTTP 400 Bad Request with a clear validation message.
-- **Required Fields:** `studentName`, `courseName`, and `comment` cannot be blank or whitespace-only.
-- **Error Payloads:** Structured JSON format with timestamps, status codes, and user-friendly error messages (no internal stack traces exposed).
+### One-Click Startup (Recommended)
+Double-click `start_all.bat` in the project root.
+- The launcher runs a pre-flight check confirming MySQL is active on port 3306.
+- Opens two independent Windows Command Prompt windows:
+  1. **Backend Window:** Starts Spring Boot via `mvn spring-boot:run`.
+  2. **Frontend Window:** Starts Vite dev server via `npm run dev`.
+- Kept open so error messages, SQL queries, and server logs remain visible.
+
+### Individual Startup
+- **Backend:** Double-click `start_backend.bat` (Port: `8080`)
+- **Frontend:** Double-click `start_frontend.bat` (Port: `5173`)
+
+### Running Automated Tests
+- **Frontend Build Verification:**
+  ```powershell
+  cd D:\projects\FeedbackFlow\frontend
+  npm run build
+  ```
+- **Backend Unit & Integration Tests:**
+  ```powershell
+  cd D:\projects\FeedbackFlow\backend
+  mvn test
+  ```
+- **Live Chrome CDP End-to-End Audit:**
+  ```powershell
+  node C:\Users\chara\.gemini\antigravity-ide\brain\218450d0-8eea-4e35-a9d8-f03581d37fa2\scratch\anurag_browser_audit.cjs
+  ```
 
 ---
 
-## Automated Testing
+## 9. Viva Voce & Technical Defense Guide
 
-### Backend Tests
-Execute unit and mock tests with Maven:
-```powershell
-cd D:\projects\FeedbackFlow\backend
-mvn test
-```
-The test suite covers:
-- Context loading (`FeedbackApplicationTests`)
-- Service layer business logic & average calculation edge cases (`FeedbackServiceTest`)
-- Controller validation, HTTP 201 creation, rating range constraints, and decimal rejection (`FeedbackControllerTest`)
+### Q1: Why build a Student Feedback Management System instead of a Student Complaint Management System?
+> **Answer:** A complaint management system is inherently reactive and negative-bias oriented, focusing on grievance resolution and incident tracking. In contrast, FeedbackFlow is a proactive academic continuous improvement system. It captures systematic curriculum delivery metrics, teaching clarity, lab efficacy, and pedagogical strengths across entire cohorts, allowing academic heads to reward effective teaching methodologies and refine syllabi before problems escalate.
 
-### Frontend Build Verification
-Verify React + Vite production build:
-```powershell
-cd D:\projects\FeedbackFlow\frontend
-npm run build
-```
+### Q2: How does the React frontend communicate with Spring Boot?
+> **Answer:** Communication occurs over asynchronous HTTP REST protocols using the standard browser `fetch` API. The frontend sends JSON payloads (`POST /api/feedback`) and retrieves data (`GET /api/feedback` and `GET /api/feedback/stats`). Cross-Origin Resource Sharing (CORS) is explicitly enabled on the Spring Boot backend (`@CrossOrigin(origins = "http://localhost:5173")`) allowing secure cross-port interaction during local execution.
+
+### Q3: Why are Controller, Service, Repository, and Entity classes kept separate?
+> **Answer:** This adheres to the **Separation of Concerns** and **Single Responsibility Principle** of enterprise software design:
+> 1. **Entity (`Feedback.java`):** Represents the relational database model and schema mappings.
+> 2. **Repository (`FeedbackRepository.java`):** Abstracts SQL operations through Spring Data JPA and executes database queries.
+> 3. **Service (`FeedbackService.java`):** Houses pure business logic, statistical aggregates, and strength/weakness evaluations.
+> 4. **Controller (`FeedbackController.java`):** Handles incoming HTTP requests, binds query parameters, and delegates to the service layer.
+> This ensures that if the database technology or presentation layer changes, the core business calculations remain unaffected and easily testable.
+
+### Q4: How is feedback stored and migrated safely in MySQL?
+> **Answer:** Spring Data JPA with Hibernate ORM manages persistence. Configuration `spring.jpa.hibernate.ddl-auto=update` inspects the existing `feedbacks` table and automatically executes non-destructive `ALTER TABLE feedbacks ADD COLUMN ...` statements. This ensures that new questionnaire fields (such as teaching clarity and department) are added without dropping tables, resetting auto-increment sequences, or losing previously recorded data.
+
+### Q5: How are ratings and aggregate statistics calculated?
+> **Answer:** Aggregate statistics are calculated in `FeedbackService.java` from actual persisted database rows. The service calculates arithmetic means for overall ratings, section-specific teaching averages, curriculum averages, and lab facility averages. Rating distribution is computed by grouping records across ratings 1 to 5. Course and faculty averages are calculated using Java Stream grouping collectors (`Collectors.groupingBy`).
+
+### Q6: How are validation and error handling managed?
+> **Answer:** Validation is implemented at dual trust boundaries:
+> 1. **Client-side:** Instant feedback is provided by verifying required text fields and star rating ranges before network dispatch.
+> 2. **Server-side:** Jakarta Bean Validation (`@NotBlank`, `@Min(1)`, `@Max(5)`) validates DTOs on incoming requests. Malformed requests trigger `@ControllerAdvice` (`GlobalExceptionHandler.java`), which intercepts validation errors and returns structured RFC-7807 JSON error responses with HTTP `400 Bad Request`.
+
+### Q7: How could the system be extended in future iterations?
+> **Answer:**
+> - Role-based access control (RBAC) separating student submissions, faculty review dashboards, and Dean/HOD analytics.
+> - Single Sign-On (SSO) integration using Anurag University student email domain credentials.
+> - Automated PDF executive summary reports generated at the end of each semester.
+> - Automated trend analysis comparing feedback semester-over-semester for the same course.
 
 ---
 
-## Production Deployment Guide
+## 10. Limitations & Project Boundaries
 
-When ready to deploy publicly:
+1. **Demonstration Context:** This system is an academic engineering capstone demonstration and is not an official Anurag University administrative service.
+2. **Authentication:** Student authentication is currently minimal (name and department) by design to encourage candid, uninhibited academic feedback.
+3. **Local Deployment:** Configured for local evaluation (`localhost:5173` and `localhost:8080`) backed by local MySQL 8.4 Server.
 
-1. **Database:** Provision a managed MySQL instance (e.g., AWS RDS, Railway, PlanetScale, Aiven, or Supabase MySQL). Run the schema creation script and secure credentials.
-2. **Backend (Spring Boot):**
-   - Host on Render, Railway, AWS Elastic Beanstalk, or Azure App Service.
-   - Configure environment variables:
-     - `SPRING_DATASOURCE_URL=jdbc:mysql://<host>:<port>/<db>?useSSL=true`
-     - `SPRING_DATASOURCE_USERNAME=<user>`
-     - `SPRING_DATASOURCE_PASSWORD=<password>`
-     - `SERVER_PORT=8080`
-   - Set CORS allowed origins in `FeedbackController.java` to match your production frontend domain.
-3. **Frontend (React/Vite):**
-   - Host on Vercel, Netlify, or Cloudflare Pages.
-   - Set build environment variable:
-     - `VITE_API_BASE_URL=https://<your-backend-domain>/api/feedback`
-   - Build command: `npm run dev`, Publish directory: `dist`.
+---
+*Created with care for Anurag University, Hyderabad • Academic Year 2026*

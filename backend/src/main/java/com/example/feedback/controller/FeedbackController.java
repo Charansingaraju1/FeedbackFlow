@@ -30,13 +30,34 @@ public class FeedbackController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Feedback>> getFeedback(@RequestParam(required = false) Integer rating) {
+    public ResponseEntity<List<Feedback>> getFeedback(
+            @RequestParam(required = false) Integer rating,
+            @RequestParam(required = false) String department,
+            @RequestParam(required = false) String academicYear,
+            @RequestParam(required = false) String semester,
+            @RequestParam(required = false) String courseName,
+            @RequestParam(required = false) String facultyName,
+            @RequestParam(required = false) String search) {
+
+        if (rating != null && (rating < 1 || rating > 5)) {
+            throw new IllegalArgumentException("Rating filter must be an integer between 1 and 5");
+        }
+
+        boolean hasFilters = (department != null && !department.isBlank())
+                || (academicYear != null && !academicYear.isBlank())
+                || (semester != null && !semester.isBlank())
+                || (courseName != null && !courseName.isBlank())
+                || (facultyName != null && !facultyName.isBlank())
+                || (search != null && !search.isBlank());
+
+        if (hasFilters) {
+            return ResponseEntity.ok(feedbackService.getFeedbackWithFilters(rating, department, academicYear, semester, courseName, facultyName, search));
+        }
+
         if (rating != null) {
-            if (rating < 1 || rating > 5) {
-                throw new IllegalArgumentException("Rating filter must be an integer between 1 and 5");
-            }
             return ResponseEntity.ok(feedbackService.getFeedbackByRating(rating));
         }
+
         return ResponseEntity.ok(feedbackService.getAllFeedback());
     }
 
