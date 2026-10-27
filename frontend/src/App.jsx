@@ -2,6 +2,9 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react'
 
 const RAW_API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/feedback'
 const API_BASE_URL = RAW_API_URL.replace(/\/+$/, '')
+const AUTH_API_URL = API_BASE_URL.endsWith('/feedback') 
+  ? API_BASE_URL.slice(0, -9) + '/auth' 
+  : API_BASE_URL + '/auth'
 
 const DEPARTMENTS = [
   'Computer Science & Engineering (CSE)',
@@ -68,6 +71,29 @@ function StarRating({ value, onChange, label, disabled = false, required = false
 }
 
 export default function App() {
+  // Authentication state (persistent via localStorage)
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const stored = localStorage.getItem('feedbackflow_auth')
+      return stored ? JSON.parse(stored) : null
+    } catch (e) {
+      return null
+    }
+  })
+  const [authModal, setAuthModal] = useState(null) // 'login', 'register', or null
+  const [showPassword, setShowPassword] = useState(false)
+  const [authLoading, setAuthLoading] = useState(false)
+  const [authError, setAuthError] = useState('')
+  const [loginForm, setLoginForm] = useState({ usernameOrEmail: '', password: '' })
+  const [registerForm, setRegisterForm] = useState({
+    username: '',
+    email: '',
+    password: '',
+    fullName: '',
+    role: 'STUDENT',
+    department: 'Computer Science & Engineering (CSE)'
+  })
+
   // Navigation tabs
   const [activeTab, setActiveTab] = useState('form') // 'form', 'feedbacks', 'insights'
 
@@ -188,11 +214,111 @@ export default function App() {
     }
   }, [selectedRatingFilter, selectedDeptFilter, selectedYearFilter, searchQuery])
 
+  // Auto-sync authenticated student context into feedback form
+  useEffect(() => {
+    if (currentUser && currentUser.role === 'ROLE_STUDENT') {
+      if (currentUser.fullName) setStudentName(currentUser.fullName)
+      if (currentUser.department) setDepartment(currentUser.department)
+    }
+  }, [currentUser])
+
   // Initial load
   useEffect(() => {
     fetchStats()
     fetchFeedback()
   }, [fetchStats, fetchFeedback])
+
+  // Handle User Login
+  const handleLoginSubmit = async (e) => {
+    e.preventDefault()
+    setAuthError('')
+    if (!loginForm.usernameOrEmail.trim() || !loginForm.password) {
+      setAuthError('Please enter both username/email and password.')
+      return
+    }
+
+    setAuthLoading(true)
+    try {
+      const response = await fetch(`${AUTH_API_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(loginForm)
+      })
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed. Please check your credentials.')
+      }
+
+      setCurrentUser(data)
+      localStorage.setItem('feedbackflow_auth', JSON.stringify(data))
+      setAuthModal(null)
+      setLoginForm({ usernameOrEmail: '', password: '' })
+      if (data.role === 'ROLE_STUDENT') {
+        if (data.fullName) setStudentName(data.fullName)
+        if (data.department) setDepartment(data.department)
+      }
+    } catch (err) {
+      setAuthError(err.message)
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  // Handle User Registration
+  const handleRegisterSubmit = async (e) => {
+    e.preventDefault()
+    setAuthError('')
+
+    if (!registerForm.username.trim() || !registerForm.email.trim() || !registerForm.fullName.trim() || !registerForm.password) {
+      setAuthError('All fields marked with an asterisk are required.')
+      return
+    }
+    if (registerForm.password.length < 6) {
+      setAuthError('Password must be at least 6 characters long.')
+      return
+    }
+
+    setAuthLoading(true)
+    try {
+      const response = await fetch(`${AUTH_API_URL}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(registerForm)
+      })
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.message || 'Registration failed.')
+      }
+
+      setCurrentUser(data)
+      localStorage.setItem('feedbackflow_auth', JSON.stringify(data))
+      setAuthModal(null)
+      setRegisterForm({
+        username: '',
+        email: '',
+        password: '',
+        fullName: '',
+        role: 'STUDENT',
+        department: 'Computer Science & Engineering (CSE)'
+      })
+      if (data.role === 'ROLE_STUDENT') {
+        if (data.fullName) setStudentName(data.fullName)
+        if (data.department) setDepartment(data.department)
+      }
+    } catch (err) {
+      setAuthError(err.message)
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  // Handle Logout
+  const handleLogout = () => {
+    setCurrentUser(null)
+    localStorage.removeItem('feedbackflow_auth')
+  }
 
   // Reset just form inputs
   const resetFormInputs = () => {
@@ -359,6 +485,40 @@ export default function App() {
           <p className="college-motto">
             “FeedbackFlow helps students share their course and learning experiences so feedback can support continuous academic improvement.”
           </p>
+          {/* Authentication & User Identity Bar */}
+          <div className="user-auth-bar">
+            {currentUser ? (
+              <div className="user-profile-badge">
+                <span className="user-role-tag">
+                  {currentUser.role === 'ROLE_ADMIN' ? '🛡️ Administrator' :
+                   currentUser.role === 'ROLE_TEACHER' ? '👨‍🏫 Faculty / Teacher' : '🎓 Student'}
+                </span>
+                <span className="user-name-display"><strong>{currentUser.fullName}</strong> ({currentUser.username})</span>
+                {currentUser.department && <span className="user-dept-display">• {currentUser.department}</span>}
+                <button id="logout-btn" className="btn-logout" onClick={handleLogout} title="Sign Out">
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <div className="auth-actions-group">
+                <button
+                  id="open-login-btn"
+                  className="btn-auth-signin"
+                  onClick={() => { setAuthError(''); setAuthModal('login'); }}
+                >
+                  🔑 Sign In
+                </button>
+                <button
+                  id="open-register-btn"
+                  className="btn-auth-register"
+                  onClick={() => { setAuthError(''); setAuthModal('register'); }}
+                >
+                  ✨ Create Account
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="tab-pill-nav">
             <button
               id="tab-form"
@@ -1352,6 +1512,242 @@ export default function App() {
                 Close Breakdown
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* SIGN IN MODAL */}
+      {authModal === 'login' && (
+        <div className="modal-backdrop" onClick={() => setAuthModal(null)}>
+          <div className="modal-card modal-auth-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <span className="modal-tag">Anurag University Portal</span>
+                <h3 className="modal-title">Sign In to FeedbackFlow</h3>
+                <p className="modal-subtitle">Access your student, faculty, or administrative dashboard</p>
+              </div>
+              <button id="close-login-modal-btn" className="modal-close-btn" onClick={() => setAuthModal(null)}>✕</button>
+            </div>
+
+            <form onSubmit={handleLoginSubmit} className="auth-form" noValidate>
+              <div className="modal-body-scroll">
+                {authError && (
+                  <div className="error-banner" role="alert">
+                    <span className="error-icon">⚠️</span>
+                    <span>{authError}</span>
+                  </div>
+                )}
+
+                <div className="form-group">
+                  <label htmlFor="login-username" className="field-label">
+                    Username or Email Address <span className="req-dot">*</span>
+                  </label>
+                  <input
+                    id="login-username"
+                    type="text"
+                    className="text-input"
+                    placeholder="e.g. rohit_cse or rohit@anurag.edu.in"
+                    value={loginForm.usernameOrEmail}
+                    onChange={(e) => setLoginForm({ ...loginForm, usernameOrEmail: e.target.value })}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="login-password" className="field-label">
+                    Password <span className="req-dot">*</span>
+                  </label>
+                  <div className="password-input-wrapper">
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      className="text-input"
+                      placeholder="Enter your password"
+                      value={loginForm.password}
+                      onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                      required
+                    />
+                    <button
+                      type="button"
+                      id="toggle-login-password-btn"
+                      className="btn-password-toggle"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? '👁️' : '🔒'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn-text-switch"
+                  onClick={() => { setAuthError(''); setAuthModal('register'); }}
+                >
+                  Need an account? Register here →
+                </button>
+                <button
+                  type="submit"
+                  id="submit-login-btn"
+                  className="btn-primary"
+                  disabled={authLoading}
+                >
+                  {authLoading ? 'Signing In...' : 'Sign In →'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* REGISTER MODAL */}
+      {authModal === 'register' && (
+        <div className="modal-backdrop" onClick={() => setAuthModal(null)}>
+          <div className="modal-card modal-auth-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <span className="modal-tag">New Registration</span>
+                <h3 className="modal-title">Create FeedbackFlow Account</h3>
+                <p className="modal-subtitle">Join the Anurag University continuous feedback platform</p>
+              </div>
+              <button id="close-register-modal-btn" className="modal-close-btn" onClick={() => setAuthModal(null)}>✕</button>
+            </div>
+
+            <form onSubmit={handleRegisterSubmit} className="auth-form" noValidate>
+              <div className="modal-body-scroll">
+                {authError && (
+                  <div className="error-banner" role="alert">
+                    <span className="error-icon">⚠️</span>
+                    <span>{authError}</span>
+                  </div>
+                )}
+
+                <div className="form-grid-2col">
+                  <div className="form-group">
+                    <label htmlFor="reg-fullname" className="field-label">
+                      Full Name <span className="req-dot">*</span>
+                    </label>
+                    <input
+                      id="reg-fullname"
+                      type="text"
+                      className="text-input"
+                      placeholder="e.g. K. Rohit"
+                      value={registerForm.fullName}
+                      onChange={(e) => setRegisterForm({ ...registerForm, fullName: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="reg-role" className="field-label">
+                      Account Role <span className="req-dot">*</span>
+                    </label>
+                    <select
+                      id="reg-role"
+                      className="select-input"
+                      value={registerForm.role}
+                      onChange={(e) => setRegisterForm({ ...registerForm, role: e.target.value })}
+                    >
+                      <option value="STUDENT">Student</option>
+                      <option value="TEACHER">Faculty / Teacher</option>
+                      <option value="ADMIN">Department Administrator</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="reg-username" className="field-label">
+                      Username <span className="req-dot">*</span>
+                    </label>
+                    <input
+                      id="reg-username"
+                      type="text"
+                      className="text-input"
+                      placeholder="e.g. rohit_cse"
+                      value={registerForm.username}
+                      onChange={(e) => setRegisterForm({ ...registerForm, username: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="reg-email" className="field-label">
+                      Email Address <span className="req-dot">*</span>
+                    </label>
+                    <input
+                      id="reg-email"
+                      type="email"
+                      className="text-input"
+                      placeholder="e.g. rohit@anurag.edu.in"
+                      value={registerForm.email}
+                      onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-group span-2">
+                    <label htmlFor="reg-dept" className="field-label">
+                      Department / School
+                    </label>
+                    <select
+                      id="reg-dept"
+                      className="select-input"
+                      value={registerForm.department}
+                      onChange={(e) => setRegisterForm({ ...registerForm, department: e.target.value })}
+                    >
+                      {DEPARTMENTS.map((d) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group span-2">
+                    <label htmlFor="reg-password" className="field-label">
+                      Password (min 6 characters) <span className="req-dot">*</span>
+                    </label>
+                    <div className="password-input-wrapper">
+                      <input
+                        id="reg-password"
+                        type={showPassword ? 'text' : 'password'}
+                        className="text-input"
+                        placeholder="Create a strong password"
+                        value={registerForm.password}
+                        onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
+                        required
+                      />
+                      <button
+                        type="button"
+                        id="toggle-register-password-btn"
+                        className="btn-password-toggle"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? '👁️' : '🔒'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn-text-switch"
+                  onClick={() => { setAuthError(''); setAuthModal('login'); }}
+                >
+                  Already registered? Sign In →
+                </button>
+                <button
+                  type="submit"
+                  id="submit-register-btn"
+                  className="btn-primary"
+                  disabled={authLoading}
+                >
+                  {authLoading ? 'Registering...' : 'Complete Registration →'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -3,6 +3,8 @@ package com.example.feedback.controller;
 import com.example.feedback.dto.FeedbackRequest;
 import com.example.feedback.entity.Feedback;
 import com.example.feedback.service.FeedbackService;
+import com.example.feedback.security.JwtUtil;
+import com.example.feedback.security.JwtAuthenticationFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(FeedbackController.class)
+@org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc(addFilters = false)
 class FeedbackControllerTest {
 
     @Autowired
@@ -31,6 +34,12 @@ class FeedbackControllerTest {
 
     @MockBean
     private FeedbackService feedbackService;
+
+    @MockBean
+    private JwtUtil jwtUtil;
+
+    @MockBean
+    private JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Test
     void testSubmitValidFeedback() throws Exception {

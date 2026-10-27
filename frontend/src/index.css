@@ -1416,3 +1416,149 @@ body {
   }
   .select-filter { width: 100%; }
 }
+/* ==========================================================================
+   AUTHENTICATION STYLES (CREAM & TERRACOTTA / PASTEL)
+   ========================================================================== */
+
+.user-auth-bar {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-actions-group {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-auth-signin {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-warm-sm);
+}
+
+.btn-auth-signin:hover {
+  background-color: var(--lavender-light);
+  border-color: var(--lavender);
+  color: var(--lavender);
+}
+
+.btn-auth-register {
+  background: linear-gradient(135deg, var(--peach) 0%, #a85d35 100%);
+  color: #ffffff;
+  border: none;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(196, 121, 78, 0.25);
+}
+
+.btn-auth-register:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(196, 121, 78, 0.35);
+}
+
+.user-profile-badge {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  box-shadow: var(--shadow-warm-sm);
+}
+
+.user-role-tag {
+  background-color: var(--lavender-light);
+  color: var(--lavender);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+
+.user-name-display {
+  color: var(--text-main);
+}
+
+.user-dept-display {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.btn-logout {
+  background-color: #fce8e8;
+  color: #b24848;
+  border: 1px solid #f4c2c2;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-left: 4px;
+}
+
+.btn-logout:hover {
+  background-color: #f7d4d4;
+}
+
+.modal-auth-card {
+  max-width: 520px;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper .text-input {
+  padding-right: 44px;
+}
+
+.btn-password-toggle {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text-light);
+  padding: 4px;
+}
+
+.btn-text-switch {
+  background: transparent;
+  border: none;
+  color: var(--lavender);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  margin-right: auto;
+}
+
+.btn-text-switch:hover {
+  color: var(--lavender-hover);
+}

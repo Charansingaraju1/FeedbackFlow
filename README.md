@@ -197,6 +197,43 @@ The application connects to MySQL 8.4 (`student_feedback_db`) via port 3306. Hib
 
 ## 7. REST API Endpoints
 
+### Authentication API Endpoints
+Base URL: `http://localhost:8080/api/auth`
+
+#### 1. Register User
+- **Endpoint:** `POST /api/auth/register`
+- **Request Body:**
+  ```json
+  {
+    "username": "priya_cse",
+    "email": "priya@anurag.edu.in",
+    "password": "Password123!",
+    "fullName": "Priya Sharma",
+    "role": "STUDENT",
+    "department": "Computer Science & Engineering (CSE)"
+  }
+  ```
+- **Validation:** Username (3–50 chars, unique), Email (valid email format, unique), Password (min 6 chars, hashed via BCrypt), Full Name (non-blank).
+- **Supported Roles:** `STUDENT` (`ROLE_STUDENT`), `TEACHER` (`ROLE_TEACHER`), `ADMIN` (`ROLE_ADMIN`).
+- **Response:** `201 Created` with JWT token and user profile payload.
+
+#### 2. User Sign In
+- **Endpoint:** `POST /api/auth/login`
+- **Request Body:**
+  ```json
+  {
+    "usernameOrEmail": "priya_cse",
+    "password": "Password123!"
+  }
+  ```
+- **Response:** `200 OK` with JWT token on success, or `401 Unauthorized` on invalid credentials.
+
+#### 3. Current Authenticated Profile
+- **Endpoint:** `GET /api/auth/me`
+- **Headers:** `Authorization: Bearer <jwt_token>`
+- **Response:** `200 OK` with authenticated user profile.
+
+
 ### Base URL: `http://localhost:8080/api/feedback`
 
 #### 1. Retrieve Feedback Submissions
