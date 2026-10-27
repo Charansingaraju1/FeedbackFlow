@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/feedback'
+const RAW_API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/feedback'
+const API_BASE_URL = RAW_API_URL.replace(/\/+$/, '')
 
 const DEPARTMENTS = [
   'Computer Science & Engineering (CSE)',

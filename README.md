@@ -247,7 +247,37 @@ The application connects to MySQL 8.4 (`student_feedback_db`) via port 3306. Hib
 
 ---
 
-## 8. Startup & Execution Instructions
+---
+
+## 8. Deployment & Production Setup
+
+FeedbackFlow is configured for zero-friction cloud and containerized deployment.
+
+### Environment Variables
+| Variable | Component | Default | Description |
+|---|---|---|---|
+| `PORT` | Backend | `8080` | Web server listening port (injected automatically by cloud hosts) |
+| `SPRING_DATASOURCE_URL` | Backend | `jdbc:mysql://localhost:3306/student_feedback_db...` | JDBC URL for hosted MySQL instance |
+| `SPRING_DATASOURCE_USERNAME` | Backend | `root` | Database username |
+| `SPRING_DATASOURCE_PASSWORD` | Backend | `(empty)` | Database password |
+| `CORS_ALLOWED_ORIGINS` | Backend | `*` | Allowed CORS origins (e.g. `https://my-feedbackflow.com`) |
+| `VITE_API_BASE_URL` | Frontend | `http://localhost:8080/api/feedback` | Public API endpoint for feedback submissions |
+
+### Option A: Local / Server Container Deployment (Docker Compose)
+Run the entire stack (MySQL 8.4, Spring Boot 3 Backend, Nginx + React Frontend) with a single command:
+```bash
+docker compose up -d --build
+```
+- Frontend available at: `http://localhost`
+- Backend API available at: `http://localhost:8080/api/feedback`
+- MySQL persistence volume: `mysql_data`
+
+### Option B: Cloud Hosting (Render / Railway / VPS)
+1. **Database:** Deploy a managed MySQL database (e.g. Railway, Aiven, or cloud VM).
+2. **Backend:** Deploy `backend/` using the included `Dockerfile` or Maven build (`mvn clean package -DskipTests`), setting `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`.
+3. **Frontend:** Deploy `frontend/` as a Static Site (Vercel, Netlify, or Render), setting environment variable `VITE_API_BASE_URL=https://<your-backend-domain>/api/feedback`.
+
+## 9. Startup & Execution Instructions
 
 ### One-Click Startup (Recommended)
 Double-click `start_all.bat` in the project root.
@@ -279,7 +309,7 @@ Double-click `start_all.bat` in the project root.
 
 ---
 
-## 9. Viva Voce & Technical Defense Guide
+## 10. Viva Voce & Technical Defense Guide
 
 ### Q1: Why build a Student Feedback Management System instead of a Student Complaint Management System?
 > **Answer:** A complaint management system is inherently reactive and negative-bias oriented, focusing on grievance resolution and incident tracking. In contrast, FeedbackFlow is a proactive academic continuous improvement system. It captures systematic curriculum delivery metrics, teaching clarity, lab efficacy, and pedagogical strengths across entire cohorts, allowing academic heads to reward effective teaching methodologies and refine syllabi before problems escalate.
@@ -315,7 +345,7 @@ Double-click `start_all.bat` in the project root.
 
 ---
 
-## 10. Limitations & Project Boundaries
+## 11. Limitations & Project Boundaries
 
 1. **Demonstration Context:** This system is an academic engineering capstone demonstration and is not an official Anurag University administrative service.
 2. **Authentication:** Student authentication is currently minimal (name and department) by design to encourage candid, uninhibited academic feedback.
